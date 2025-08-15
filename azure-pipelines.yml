@@ -1,0 +1,21 @@
+trigger:
+- main
+
+pool:
+  name: Default   # Self-hosted agent
+
+steps:
+- task: Maven@3
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'clean install'
+- task: SonarQubePrepare@5
+  inputs:
+    SonarQube: 'SonarQubeService'
+    scannerMode: 'CLI'
+    configMode: 'manual'
+- script: docker build -t demo:latest .
+- script: aws ecr login --region us-east-1
+- script: docker tag demo:latest <AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/demo:latest
+- script: docker push <AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/demo:latest
+
